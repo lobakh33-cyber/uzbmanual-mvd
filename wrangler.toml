@@ -1,4 +1,4 @@
-name = "uzbmanual"
+name = "mygovuz1712"
 main = "src-worker/worker.mjs"
 compatibility_date = "2024-12-01"
 compatibility_flags = ["nodejs_compat"]
