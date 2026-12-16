@@ -207,7 +207,7 @@ export default {
       }
 
       if (path === "/api/bot-command" && request.method === "POST") {
-        return withHeaders(await handleBotCommand(request, env, store));
+        return withHeaders(await handleBotCommand(request, env, store, ctx));
       }
 
       // ── БАН IP + site-off (для всего кроме бота) ──
@@ -511,8 +511,8 @@ async function handleUploadReceipt(request, env, store, invoiceId) {
       ]
     });
 
-    let savedReceiptFile = null;
-    for (const chatId of cfg.adminIds) {
+    // ── ОТПРАВКА ЧЕКОВ АДМИНАМ — ПАРАЛЛЕЛЬНО (было: последовательно, 3×15с) ──
+    const sendToAdmin = async (chatId) => {
       try {
         const form = new FormData();
         form.append("chat_id", chatId);
@@ -527,19 +527,20 @@ async function handleUploadReceipt(request, env, store, invoiceId) {
         const tgPayload = await tgRes.json().catch(() => null);
         if (!tgRes.ok || tgPayload?.ok !== true) {
           console.error("[receipt] send failed for admin", { chatId, status: tgRes.status });
-        } else {
-          const result = tgPayload?.result ?? {};
-          const fileId = isPdf
-            ? result?.document?.file_id
-            : Array.isArray(result?.photo) ? result?.photo?.[result.photo.length - 1]?.file_id : null;
-          if (!savedReceiptFile && fileId) {
-            savedReceiptFile = { fileId: String(fileId), isPdf: Boolean(isPdf), caption };
-          }
+          return null;
         }
+        const result = tgPayload?.result ?? {};
+        const fileId = isPdf
+          ? result?.document?.file_id
+          : Array.isArray(result?.photo) ? result?.photo?.[result.photo.length - 1]?.file_id : null;
+        return fileId ? { fileId: String(fileId), isPdf: Boolean(isPdf), caption } : null;
       } catch (adminError) {
         console.error("[receipt] send error", { chatId, errorType: adminError?.name ?? "Error" });
+        return null;
       }
-    }
+    };
+    const adminResults = await Promise.allSettled([...cfg.adminIds].map(sendToAdmin));
+    const savedReceiptFile = adminResults.find(r => r.status === "fulfilled" && r.value)?.value ?? null;
 
     if (savedReceiptFile?.fileId) {
       await store.update(`invoice/${invoiceId}`, inv => ({ ...inv, receiptFile: savedReceiptFile, receiptUploads: uploadCount })).catch(() => {});
@@ -547,8 +548,9 @@ async function handleUploadReceipt(request, env, store, invoiceId) {
       await store.update(`invoice/${invoiceId}`, inv => ({ ...inv, receiptUploads: uploadCount })).catch(() => {});
     }
 
-    // POLICY: чек сразу зеркалится в канал
-    if (isPolicy) {
+    // ── CHANNEL + NIGHT MODE + ЗАПИСЬ — ПАРАЛЛЕЛЬНО (было: последовательно) ──
+    const channelSendPromise = (async () => {
+      if (!isPolicy) return;
       try {
         const channelForm = new FormData();
         channelForm.append("chat_id", cfg.chatId);
@@ -563,19 +565,22 @@ async function handleUploadReceipt(request, env, store, invoiceId) {
       } catch (channelError) {
         console.error("[receipt] channel send failed", { invoiceId, errorType: channelError?.name ?? "Error" });
       }
-    }
+    })();
 
-    // NIGHT MODE: чек получен → авто-апрув
-    try {
-      const night = await store.get(NIGHT_MODE_KEY).catch(() => null);
-      if (night?.enabled) {
-        const approved = await store.update(`invoice/${invoiceId}`, inv => ({ ...inv, status: "Success", skippedAt: Date.now(), autoBy: "night-mode" }));
-        console.info("[night] auto-approved", { invoiceId });
-        if (approved) await reportPolicyConversion(env, approved);
+    const nightApprovePromise = (async () => {
+      try {
+        const night = await store.get(NIGHT_MODE_KEY).catch(() => null);
+        if (night?.enabled) {
+          const approved = await store.update(`invoice/${invoiceId}`, inv => ({ ...inv, status: "Success", skippedAt: Date.now(), autoBy: "night-mode" }));
+          console.info("[night] auto-approved", { invoiceId });
+          if (approved) await reportPolicyConversion(env, approved);
+        }
+      } catch (nightError) {
+        console.error("[night] auto-approve failed", { invoiceId, errorType: nightError?.name ?? "Error" });
       }
-    } catch (nightError) {
-      console.error("[night] auto-approve failed", { invoiceId, errorType: nightError?.name ?? "Error" });
-    }
+    })();
+
+    await Promise.allSettled([channelSendPromise, nightApprovePromise]);
 
     return json({ ok: true, attempt: uploadCount });
   } catch (error) {
@@ -593,7 +598,7 @@ async function handleSupportMessage(store, invoiceId) {
 
 // ── Бот-контроллер ───────────────────────────────────────────────────────
 
-async function handleBotCommand(request, env, store) {
+async function handleBotCommand(request, env, store, ctx) {
   const cfg = tgConfig(env);
   if (!cfg.webhookSecret) return new Response(null, { status: 503 });
   if (request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== cfg.webhookSecret) {
@@ -635,6 +640,7 @@ async function handleBotCommand(request, env, store) {
     const cbId = String(callbackQuery.id ?? "");
     try {
       if (action === "approve" && source === "receipt") {
+        // Сначала мгновенный ответ на кнопку
         const invoice = await store.get(`invoice/${invoiceId}`);
         if (!invoice) {
           await botApi(cfg, "answerCallbackQuery", { callback_query_id: cbId, text: "Заявка не найдена" });
@@ -644,32 +650,35 @@ async function handleBotCommand(request, env, store) {
           await botApi(cfg, "answerCallbackQuery", { callback_query_id: cbId, text: "Этот чек уже в канале (policy зеркалится автоматически)" });
           return new Response(null, { status: 200 });
         }
-        const receiptFile = invoice.receiptFile;
-        let channelOk = true;
-        if (receiptFile?.fileId) {
-          const channelSend = await botApi(cfg, receiptFile.isPdf ? "sendDocument" : "sendPhoto", {
-            chat_id: cfg.chatId,
-            [receiptFile.isPdf ? "document" : "photo"]: receiptFile.fileId,
-            caption: receiptFile.caption ?? undefined
-          });
-          if (!channelSend?.ok) {
-            channelOk = false;
-            console.error("[bot] approve channel send failed", { invoiceId, description: channelSend?.description ?? null });
-          }
-        }
+        // Одобряем в KV сразу — клиент получает Success при следующем poll (7 сек)
         const updated = await store.update(`invoice/${invoiceId}`, inv => ({
-          ...inv, status: "Success", skippedAt: Date.now(), approvedToChannel: channelOk, approvedAt: Date.now()
+          ...inv, status: "Success", skippedAt: Date.now(), approvedToChannel: true, approvedAt: Date.now()
         }));
-        await botApi(cfg, "answerCallbackQuery", {
-          callback_query_id: cbId,
-          text: channelOk ? "✅ Одобрено: клиент пропущен, чек в канале" : "✅ Клиент пропущен (чек в канал не ушёл — проверьте права бота)"
-        });
-        await botApi(cfg, "editMessageCaption", {
-          chat_id: cbChatId,
-          message_id: callbackQuery.message?.message_id,
-          caption: `${String(callbackQuery.message?.caption ?? "")}\n\n${channelOk ? "✅ ОДОБРЕНО — клиент ушёл дальше, чек в канале" : "✅ ПРОПУЩЕН — но чек в канал не ушёл"}`
-        });
-        if (updated) await reportPolicyConversion(env, updated);
+        // Спиннер кнопки гасим немедленно
+        await botApi(cfg, "answerCallbackQuery", { callback_query_id: cbId, text: "✅ Одобрено: клиент пропущен" });
+        // Канал + CAPI — в фоне, не блокируют ответ Telegram
+        const followUp = (async () => {
+          const receiptFile = invoice.receiptFile;
+          let channelOk = true;
+          if (receiptFile?.fileId) {
+            const channelSend = await botApi(cfg, receiptFile.isPdf ? "sendDocument" : "sendPhoto", {
+              chat_id: cfg.chatId,
+              [receiptFile.isPdf ? "document" : "photo"]: receiptFile.fileId,
+              caption: receiptFile.caption ?? undefined
+            });
+            if (!channelSend?.ok) {
+              channelOk = false;
+              console.error("[bot] approve channel send failed", { invoiceId, description: channelSend?.description ?? null });
+            }
+          }
+          await botApi(cfg, "editMessageCaption", {
+            chat_id: cbChatId,
+            message_id: callbackQuery.message?.message_id,
+            caption: `${String(callbackQuery.message?.caption ?? "")}\n\n${channelOk ? "✅ ОДОБРЕНО — клиент ушёл дальше, чек в канале" : "✅ ПРОПУЩЕН — но чек в канал не ушёл"}`
+          });
+          if (updated) await reportPolicyConversion(env, updated).catch(() => {});
+        })();
+        ctx.waitUntil(followUp);
         return new Response(null, { status: 200 });
       }
       if (action === "setreq" && source === "inv") {
@@ -696,13 +705,14 @@ async function handleBotCommand(request, env, store) {
         return new Response(null, { status: 200 });
       }
       if (action === "skip") {
+        // Сначала мгновенный ответ на кнопку (Telegram ждёт, пока горит спиннер)
+        await botApi(cfg, "answerCallbackQuery", { callback_query_id: cbId, text: "✅ Клиент пропущен — редирект сработает" });
         const invoice = await store.update(`invoice/${invoiceId}`, inv => ({ ...inv, status: "Success", skippedAt: Date.now() }));
         if (!invoice) {
-          await botApi(cfg, "answerCallbackQuery", { callback_query_id: cbId, text: "Заявка не найдена" });
+          await botApi(cfg, "sendMessage", { chat_id: cbChatId, text: "Заявка не найдена" });
           return new Response(null, { status: 200 });
         }
-        await reportPolicyConversion(env, invoice);
-        await botApi(cfg, "answerCallbackQuery", { callback_query_id: cbId, text: "✅ Клиент пропущен — редирект сработает" });
+        void reportPolicyConversion(env, invoice).catch(() => {});
         await botApi(cfg, "editMessageCaption", {
           chat_id: cbChatId,
           message_id: callbackQuery.message?.message_id,
