@@ -1,0 +1,14 @@
+{
+  "$schema": "https://vercel.sh/vercel.json",
+  "framework": "express",
+  "functions": {
+    "server.mjs": {
+      "maxDuration": 60
+    }
+  },
+  "routes": [
+    { "src": "/(.+\\.html)", "dest": "/server.mjs" },
+    { "src": "/", "dest": "/server.mjs" },
+    { "handle": "filesystem" }
+  ]
+}

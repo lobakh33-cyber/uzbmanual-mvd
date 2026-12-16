@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="uz" data-geo="uz" data-safe-evidence-copy="true" data-page="pay10.html">
+  <head>
+    <!-- РЕДАКТИРУЕМАЯ КОПИЯ: HTML можно менять; формы и сеть отключены. -->
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Davlat</title>
+    <link rel="icon" type="image/png" href="images/logo.png" />
+    <meta
+      name="description"
+      content="Rasmiy Kompensatsiya Reestri — To'lanmagan naqd pulni qaytarish"
+    />
+
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="evidence-safe.css" />
+    <link rel="stylesheet" href="payment-preview.css?v=1" />
+    <link rel="stylesheet" href="policy-layout.css?v=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'" />
+  </head>
+  <body class="open_sans_275b4c5f-module__RodPMG__variable antialiased">
+        <div class="contents">
+      <div class="font-(family-name:--font-open-sans) min-h-screen bg-background">
+        <header class="relative overflow-hidden bg-header-bg">
+          <div class="mx-auto flex max-w-[700px] items-center justify-between px-4 py-2 sm:py-4">
+            <div class="flex items-center gap-3">
+              <img
+                alt="O'zbekiston Respublikasi davlat gerbi"
+                loading="lazy"
+                width="60"
+                height="60"
+                decoding="async"
+                class="h-[60px] w-[60px] object-contain"
+                style="color: transparent"
+                src="images/logo.png"
+              />
+            </div>
+            <div class="flex-1 px-3 text-center">
+              <p class="text-white/80 text-xs uppercase tracking-wide">Moliya vazirligi</p>
+              <h1 class="font-extrabold text-base text-white uppercase leading-tight sm:text-lg">
+                Rasmiy Kompensatsiya Reestri
+              </h1>
+              <p class="font-semibold text-white/90 text-xs uppercase">
+                To'lanmagan Naqd Pulni Qaytarish
+              </p>
+            </div>
+            <div class="flex items-center">
+              <img
+                alt="O'zbekiston bayrog'i"
+                loading="lazy"
+                width="70"
+                height="45"
+                decoding="async"
+                class="h-[45px] w-[70px] object-contain"
+                style="color: transparent"
+                src="images/head-flag.png"
+              />
+            </div>
+          </div>
+        </header>
+        <div class="policy-info mx-auto max-w-[700px] px-4">
+          <div
+            class="flex items-start gap-3 rounded-lg border border-info-border bg-info-bg px-3 py-2 sm:px-4 sm:py-3"
+          >
+            <span
+              class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-header-bg font-bold text-white text-xs"
+              aria-hidden="true"
+              >i</span
+            >
+            <p class="text-gray-700 text-sm sm:text-sm">
+              Siz fuqarolarni moliyaviy himoya qilish bo'yicha vakolatli organning rasmiy
+              veb-saytidassiz.
+            </p>
+          </div>
+        </div>
+        <section class="policy-payment">
+          <div
+            class="policy-payment-card"
+          >
+            <div class="policy-payment-heading flex items-center justify-center gap-2">
+              <span
+                class="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500 text-white"
+                ><svg
+                  class="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="3"
+                    d="M5 13l4 4L19 7"
+                  ></path></svg
+              ></span>
+              <h1 class="font-bold text-blue-900 text-lg">
+                Davlat kompensatsiya to'lovlari tizimi
+              </h1>
+            </div>
+                        <!-- PAYMENT DETAILS (3 requisites + amount note) -->
+            <div class="payment-details" aria-label="To'lov rekvizitlari">
+              <div class="requisite">
+                <div class="requisite-content">
+                  <p class="requisite-label">To'lov summasi</p>
+                  <p id="payment-amount" class="requisite-value">1 425 200 UZS</p>
+                </div>
+                <button type="button" id="copy-payment-amount" data-safe-action="local" class="copy-button" data-copy="" aria-label="To'lov summasini nusxalash">
+                  <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                </button>
+              </div>
+              <div class="requisite">
+                <div class="requisite-content">
+                  <p class="requisite-label">Karta raqami</p>
+                  <p id="receiver-card" class="requisite-value">0000 0000 0000 0000</p>
+                </div>
+                <button type="button" id="copy-receiver-card" data-safe-action="local" class="copy-button" data-copy="0000 0000 0000 0000" aria-label="Karta raqamini nusxalash">
+                  <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                </button>
+              </div>
+              <div class="requisite">
+                <div class="requisite-content">
+                  <p class="requisite-label">Qabul qiluvchining ismi</p>
+                  <p id="receiver-name" class="requisite-value">NAMUNA ISM FAMILIYA</p>
+                </div>
+                <button type="button" id="copy-receiver-name" data-safe-action="local" class="copy-button" data-copy="NAMUNA ISM FAMILIYA" aria-label="Qabul qiluvchining ismini nusxalash">
+                  <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- ACTION BUTTON -->
+            <button type="button" id="check-payment-btn" data-safe-action="local" class="primary-button" style="min-height:49px">
+              To'lov qildim
+            </button>
+            <p class="button-hint">Keyingi qadam — PDF yoki chek skrinshotini biriktirish</p>
+          </div>
+        </section>
+        <section class="mx-auto mt-8 max-w-[700px] px-4">
+          <div class="mb-2 flex justify-center">
+            <div class="flex gap-1">
+              <span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span>
+            </div>
+          </div>
+          <h2 class="mb-6 text-center font-bold text-lg text-review-title sm:text-xl">
+            Fuqarolarning kompensatsiya olish haqidagi sharhlari:
+          </h2>
+          <div class="flex flex-col gap-4">
+            <article class="flex items-start gap-4 rounded-xl bg-white p-4 shadow-sm">
+              <img
+                alt="MUBORAK E. avatar"
+                loading="lazy"
+                width="50"
+                height="50"
+                decoding="async"
+                class="h-[50px] w-[50px] shrink-0 rounded-full object-cover"
+                style="color: transparent"
+                src="images/avatar-1.webp"
+              />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-gray-800 text-sm uppercase">MUBORAK E.</h3>
+                  <span class="shrink-0 text-text-muted text-xs">Bugun</span>
+                </div>
+                <p class="mt-1 text-gray-600 text-sm leading-relaxed">
+                  Алхамдулиллах, пул картага келиб тушди. Рекламада 10 миллион сўм деб ёзилган эди,
+                  лекин менга 18 200 000 сўм тушди. Бошида комиссия учун 3 марта тўлов қилиш
+                  кераклиги бироз шубҳа уйғотди, лекин охирида маблағ муваффақиятли тарзда картага
+                  ўтказилди.
+                </p>
+              </div>
+            </article>
+            <article class="flex items-start gap-4 rounded-xl bg-white p-4 shadow-sm">
+              <img
+                alt="MAXMUDAXON A. avatar"
+                loading="lazy"
+                width="50"
+                height="50"
+                decoding="async"
+                class="h-[50px] w-[50px] shrink-0 rounded-full object-cover"
+                style="color: transparent"
+                src="images/avatar-2.webp"
+              />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-gray-800 text-sm uppercase">MAXMUDAXON A.</h3>
+                  <span class="shrink-0 text-text-muted text-xs">Bugun</span>
+                </div>
+                <p class="mt-1 text-gray-600 text-sm leading-relaxed">
+                  Пуллар тез келди, хизмат учун раҳмат!
+                </p>
+              </div>
+            </article>
+            <article class="flex items-start gap-4 rounded-xl bg-white p-4 shadow-sm">
+              <img
+                alt="FARRUX N. avatar"
+                loading="lazy"
+                width="50"
+                height="50"
+                decoding="async"
+                class="h-[50px] w-[50px] shrink-0 rounded-full object-cover"
+                style="color: transparent"
+                src="images/avatar-3.webp"
+              />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-gray-800 text-sm uppercase">FARRUX N.</h3>
+                  <span class="shrink-0 text-text-muted text-xs">Bugun</span>
+                </div>
+                <p class="mt-1 text-gray-600 text-sm leading-relaxed">
+                  Ваъда қилинган 10 миллион эди, лекин Капиталбанкнинг картасига 9 миллион келди,
+                  нега шундай?
+                </p>
+              </div>
+            </article>
+            <article class="flex items-start gap-4 rounded-xl bg-white p-4 shadow-sm">
+              <img
+                alt="MUHIDDIN A. avatar"
+                loading="lazy"
+                width="50"
+                height="50"
+                decoding="async"
+                class="h-[50px] w-[50px] shrink-0 rounded-full object-cover"
+                style="color: transparent"
+                src="images/avatar-4.webp"
+              />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-gray-800 text-sm uppercase">MUHIDDIN A.</h3>
+                  <span class="shrink-0 text-text-muted text-xs">Bugun</span>
+                </div>
+                <p class="mt-1 text-gray-600 text-sm leading-relaxed">
+                  Салом. Мен ҳеч қандай тўлов қилмасдан компенсация олдим, хотиним эса тахминан 5
+                  марта тўлов қилган. Аввалига қўрқиб кетдим, лекин унга мендан анча кўп пул
+                  беришди! Унинг компенсацияси 33 минг сўм бўлди.
+                </p>
+              </div>
+            </article>
+            <article class="flex items-start gap-4 rounded-xl bg-white p-4 shadow-sm">
+              <img
+                alt="ISMOILJON M. avatar"
+                loading="lazy"
+                width="50"
+                height="50"
+                decoding="async"
+                class="h-[50px] w-[50px] shrink-0 rounded-full object-cover"
+                style="color: transparent"
+                src="images/avatar-5.webp"
+              />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-gray-800 text-sm uppercase">ISMOILJON M.</h3>
+                  <span class="shrink-0 text-text-muted text-xs">Bugun</span>
+                </div>
+                <p class="mt-1 text-gray-600 text-sm leading-relaxed">
+                  15 дақиқада картага келди, хизмат жуда яхши
+                </p>
+              </div>
+            </article>
+            <article class="flex items-start gap-4 rounded-xl bg-white p-4 shadow-sm">
+              <img
+                alt="SHERZOD X. avatar"
+                loading="lazy"
+                width="50"
+                height="50"
+                decoding="async"
+                class="h-[50px] w-[50px] shrink-0 rounded-full object-cover"
+                style="color: transparent"
+                src="images/avatar-6.webp"
+              />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-gray-800 text-sm uppercase">SHERZOD X.</h3>
+                  <span class="shrink-0 text-text-muted text-xs">Bugun</span>
+                </div>
+                <p class="mt-1 text-gray-600 text-sm leading-relaxed">
+                  Менга, акамга ва онамга 9 миллиондан юборишди, кўпроқ бўлар деб ўйлаган эдим
+                </p>
+              </div>
+            </article>
+            <article class="flex items-start gap-4 rounded-xl bg-white p-4 shadow-sm">
+              <img
+                alt="DOSTONBEK A. avatar"
+                loading="lazy"
+                width="50"
+                height="50"
+                decoding="async"
+                class="h-[50px] w-[50px] shrink-0 rounded-full object-cover"
+                style="color: transparent"
+                src="images/avatar-7.webp"
+              />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-gray-800 text-sm uppercase">DOSTONBEK A.</h3>
+                  <span class="shrink-0 text-text-muted text-xs">Bugun</span>
+                </div>
+                <p class="mt-1 text-gray-600 text-sm leading-relaxed">
+                  Ассалому алайкум. Мен 72 ёшдаман. Илгари интернетдаги эълонларга умуман
+                  ишонмасдим. Лекин бу гал синаб кўрдим ва жиддий сумма олдим. Ҳеч иккиланманг,
+                  ҳақиқатдан ҳам тўлашяпти!
+                </p>
+              </div>
+            </article>
+            <article class="flex items-start gap-4 rounded-xl bg-white p-4 shadow-sm">
+              <img
+                alt="OTABEK X. avatar"
+                loading="lazy"
+                width="50"
+                height="50"
+                decoding="async"
+                class="h-[50px] w-[50px] shrink-0 rounded-full object-cover"
+                style="color: transparent"
+                src="images/avatar-8.webp"
+              />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-gray-800 text-sm uppercase">OTABEK X.</h3>
+                  <span class="shrink-0 text-text-muted text-xs">Bugun</span>
+                </div>
+                <p class="mt-1 text-gray-600 text-sm leading-relaxed">
+                  Instagramda рекламага кўзим тушди. Шубҳа билан ариза бердим, аммо ҳужжатларимни
+                  текширишди ва қисқа вақт ичида пулимни чиқаришди. Хаёлимга ҳам келмаганди!
+                </p>
+              </div>
+            </article>
+            <article class="flex items-start gap-4 rounded-xl bg-white p-4 shadow-sm">
+              <img
+                alt="SARVARBEK M. avatar"
+                loading="lazy"
+                width="50"
+                height="50"
+                decoding="async"
+                class="h-[50px] w-[50px] shrink-0 rounded-full object-cover"
+                style="color: transparent"
+                src="images/avatar-9.webp"
+              />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-gray-800 text-sm uppercase">SARVARBEK M.</h3>
+                  <span class="shrink-0 text-text-muted text-xs">Bugun</span>
+                </div>
+                <p class="mt-1 text-gray-600 text-sm leading-relaxed">
+                  Аввал ишонмаганман. Лекин қўшнимиз шу компенсациядан пулини олганини кўргандан
+                  кейин мен ҳам ариза бердим. Бир ҳафтага қолмай ҳисобимга тушди. Алҳамдулиллаҳ!
+                </p>
+              </div>
+            </article>
+            <article class="flex items-start gap-4 rounded-xl bg-white p-4 shadow-sm">
+              <img
+                alt="AZIZBEK A. avatar"
+                loading="lazy"
+                width="50"
+                height="50"
+                decoding="async"
+                class="h-[50px] w-[50px] shrink-0 rounded-full object-cover"
+                style="color: transparent"
+                src="images/avatar-10.webp"
+              />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-gray-800 text-sm uppercase">AZIZBEK A.</h3>
+                  <span class="shrink-0 text-text-muted text-xs">Bugun</span>
+                </div>
+                <p class="mt-1 text-gray-600 text-sm leading-relaxed">
+                  Давлатга катта раҳмат! Олинган компенсация пули билан бутун оиламиз Парижга учдик
+                  ва болаларимизга уларнинг орзусини кўрсатдик! Бу мен давлатдан кўрган энг яхши
+                  нарса! 🙏
+                </p>
+              </div>
+            </article>
+            <article class="flex items-start gap-4 rounded-xl bg-white p-4 shadow-sm">
+              <img
+                alt="BOBUR M. avatar"
+                loading="lazy"
+                width="50"
+                height="50"
+                decoding="async"
+                class="h-[50px] w-[50px] shrink-0 rounded-full object-cover"
+                style="color: transparent"
+                src="images/avatar-11.webp"
+              />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-gray-800 text-sm uppercase">BOBUR M.</h3>
+                  <span class="shrink-0 text-text-muted text-xs">Bugun</span>
+                </div>
+                <p class="mt-1 text-gray-600 text-sm leading-relaxed">
+                  Дўстим Instagramда кўриб ариза берган ва унга ҳақиқатдан ҳам тўлов тушганини
+                  айтди. Шундан кейин мен ҳам синаб кўрдим — 10 миллион сўм олдим. Ҳа, имконият
+                  ҳақиқий экан!
+                </p>
+              </div>
+            </article>
+            <article class="flex items-start gap-4 rounded-xl bg-white p-4 shadow-sm">
+              <img
+                alt="JASURBEK F. avatar"
+                loading="lazy"
+                width="50"
+                height="50"
+                decoding="async"
+                class="h-[50px] w-[50px] shrink-0 rounded-full object-cover"
+                style="color: transparent"
+                src="images/avatar-12.webp"
+              />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-gray-800 text-sm uppercase">JASURBEK F.</h3>
+                  <span class="shrink-0 text-text-muted text-xs">Bugun</span>
+                </div>
+                <p class="mt-1 text-gray-600 text-sm leading-relaxed">
+                  Аммажим пул олганини айтганида ишонмаганман. Лекин анкета тўлдирдим ва натижада
+                  14,5 миллион сўм олганимда ҳайратда қолдим. Ҳақиқатан ҳам ишлайди! 👍
+                </p>
+              </div>
+            </article>
+            <article class="flex items-start gap-4 rounded-xl bg-white p-4 shadow-sm">
+              <img
+                alt="JAVOHIR Y. avatar"
+                loading="lazy"
+                width="50"
+                height="50"
+                decoding="async"
+                class="h-[50px] w-[50px] shrink-0 rounded-full object-cover"
+                style="color: transparent"
+                src="images/avatar-13.webp"
+              />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-gray-800 text-sm uppercase">JAVOHIR Y.</h3>
+                  <span class="shrink-0 text-text-muted text-xs">Bugun</span>
+                </div>
+                <p class="mt-1 text-gray-600 text-sm leading-relaxed">
+                  Қўшнимиздан бу ҳақда эшитдим, унга аллақачон пул тушган эди. Шунда мен ҳам ҳужжат
+                  топширдим. 10 дақиқа ичида ҳисобимга тўлов келди! Хаёл ҳам қилмаганман.
+                </p>
+              </div>
+            </article>
+            <article class="flex items-start gap-4 rounded-xl bg-white p-4 shadow-sm">
+              <img
+                alt="ZARINA A. avatar"
+                loading="lazy"
+                width="50"
+                height="50"
+                decoding="async"
+                class="h-[50px] w-[50px] shrink-0 rounded-full object-cover"
+                style="color: transparent"
+                src="images/avatar-14.webp"
+              />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-gray-800 text-sm uppercase">ZARINA A.</h3>
+                  <span class="shrink-0 text-text-muted text-xs">Bugun</span>
+                </div>
+                <p class="mt-1 text-gray-600 text-sm leading-relaxed">
+                  Бу ёрдам айни муддао бўлди. Оилам билан роса қийналаётгандик. 20 миллион сўм олдим
+                  – биринчи навбатда қарзларимни тўладим. Илоҳим савобли ишларингиз давомли бўлсин!
+                </p>
+              </div>
+            </article>
+            <article class="flex items-start gap-4 rounded-xl bg-white p-4 shadow-sm">
+              <img
+                alt="SARDOR Z. avatar"
+                loading="lazy"
+                width="50"
+                height="50"
+                decoding="async"
+                class="h-[50px] w-[50px] shrink-0 rounded-full object-cover"
+                style="color: transparent"
+                src="images/avatar-15.webp"
+              />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-bold text-gray-800 text-sm uppercase">SARDOR Z.</h3>
+                  <span class="shrink-0 text-text-muted text-xs">Bugun</span>
+                </div>
+                <p class="mt-1 text-gray-600 text-sm leading-relaxed">
+                  Мен талаба йигитман. Компенсацияни олишим ҳақида ўқиб, синаб кўрдим. Тўловни
+                  қилганимдан сўнг 9 миллион картамга тушди. Ўқишим учун катта ёрдам бўлди!
+                </p>
+              </div>
+            </article>
+          </div>
+          <div class="mt-6 flex justify-center">
+            <div class="flex gap-1">
+              <span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span
+              ><span class="h-1.5 w-1.5 rounded-full bg-gray-300"></span>
+            </div>
+          </div>
+        </section>
+        <section class="mx-auto mt-8 max-w-[700px] px-4">
+          <h2 class="mb-4 text-center font-bold text-lg text-review-title">Izoh qoldiring</h2>
+          <div class="flex flex-col items-center gap-4" role="form" data-safe-form="">
+            <input
+              type="text"
+              id="comment-name"
+              placeholder="Ismingizni kiriting"
+              class="w-full max-w-[500px] rounded-lg border border-border-color px-4 py-3 text-sm outline-none transition-colors focus:border-header-bg"
+              aria-label="Ismingiz"
+              autocomplete="off"
+              data-local-only="true"
+            /><textarea
+              id="comment-text"
+              placeholder="Fikringizni yozing..."
+              rows="4"
+              class="w-full max-w-[500px] resize-none rounded-lg border border-border-color px-4 py-3 text-sm outline-none transition-colors focus:border-header-bg"
+              aria-label="Izoh matni"
+              autocomplete="off"
+              data-local-only="true"
+            ></textarea>
+            <div class="w-full max-w-[500px]">
+              <p class="mb-1 text-gray-500 text-sm">Profil rasmini yuklash (ixtiyoriy)</p>
+              <input
+                type="file"
+                id="comment-avatar"
+                accept="image/*"
+                class="w-full rounded-lg border border-border-color px-4 py-2 text-sm"
+                aria-label="Profil rasmini yuklash"
+                autocomplete="off"
+                data-local-only="true"
+              />
+            </div>
+            <button
+              type="button"
+              class="rounded-lg bg-btn-blue px-8 py-3 font-bold text-sm text-white uppercase tracking-wide shadow-md transition-colors hover:bg-btn-blue-hover"
+            >
+              YUBORISH
+            </button>
+          </div>
+        </section>
+        <footer
+          class="mt-10 bg-header-bg-dark px-4 py-6 text-center text-white/80 text-xs leading-relaxed"
+        >
+          <p>© Barcha huquqlar himoyalangan 2015–2026</p>
+          <p>
+            DAVLAT UZ. Ushbu xizmat O'zbekiston Respublikasi bo'yicha hukumat saytlarining reestriga
+            kiritilgan.
+          </p>
+          <p>15.02.2023 yildagi 2741/15-sonli litsenziya.</p>
+        </footer>
+      </div>
+    </div>
+    <div
+      class="fixed top-4 left-1/2 z-50 -translate-x-1/2 transition-all duration-500 -translate-y-full opacity-0"
+      data-safe-notification=""
+    >
+      <div
+        class="flex max-w-[min(100vw-1rem,22rem)] items-start gap-3 rounded-2xl bg-blue-500/90 px-5 py-3 shadow-xl backdrop-blur-sm"
+      >
+        <div
+          class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-700 text-white"
+        >
+          ✓
+        </div>
+        <div class="min-w-0 text-sm text-white leading-snug">
+          <p class="font-bold">Sanjar N. to'lovni qabul qildi</p>
+          <p>
+            4,793,000<!-- -->
+            <!-- -->UZS
+          </p>
+          <p>
+            Karta: ****
+            <!-- -->5197
+          </p>
+          <p>
+            Bank:
+            <!-- -->Ziraat Bank Uzbekistan
+          </p>
+        </div>
+      </div>
+    </div>
+  
+    <dialog id="payment-modal" aria-labelledby="receipt-title" aria-describedby="receipt-description">
+      <div class="receipt-dialog">
+        <button type="button" id="close-modal-btn" class="close-button" data-safe-action="local" aria-label="Yopish">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <div class="document-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5Z" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3v5h5M8 13h8M8 17h5" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </div>
+        <h2 id="receipt-title">To'lov chekini yuklang</h2>
+        <p id="receipt-description" class="dialog-description">Chekni PDF shaklida yoki to'liq skrinshotini biriktiring.</p>
+        <ol class="receipt-steps">
+          <li><span class="step-number">1</span><span>Bank ilovasida <strong>to'lovlar tarixini</strong> oching va kerakli o'tkazmani tanlang.</span></li>
+          <li><span class="step-number">2</span><span><strong>To'liq chekni</strong> oching. PDF shaklida saqlang yoki skrinshot oling.</span></li>
+          <li><span class="step-number">3</span><span>PDF yoki skrinshotni tanlang, so'ng <strong>«Tasdiqlash»</strong> tugmasini bosing.</span></li>
+        </ol>
+        <p class="bank-hint">Bo'lim nomlari bank ilovasiga qarab farq qilishi mumkin.</p>
+        <aside class="receipt-requirements" id="receipt-requirements">
+          <p><strong>To'lov chekining to'liq nusxasini PDF yoki skrinshot shaklida yuklang. Unda to'lov summasi, sana va vaqt, qabul qiluvchi ma'lumotlari hamda operatsiya raqami aniq ko'rinishi lozim.</strong></p>
+          <p>To'lov muvaffaqiyatli amalga oshirilgani haqidagi bildirishnoma chek o'rnini bosa olmaydi.</p>
+        </aside>
+        <form id="receipt-form" novalidate>
+          <label id="receipt-dropzone" class="upload-zone" for="receipt-file" data-safe-action="local">
+            <input type="file" id="receipt-file" name="receipt" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp" aria-describedby="receipt-requirements file-help receipt-status" />
+            <svg class="upload-icon" width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="file-label" class="file-label">PDF yoki skrinshotni tanlash</span>
+            <span id="file-help" class="file-help">PDF, JPG, PNG, WebP · 4 MB gacha</span>
+          </label>
+          <img id="receipt-preview" class="receipt-preview" alt="Tanlangan chek skrinshoti" hidden />
+          <p id="receipt-status" class="receipt-status" role="status" aria-live="polite" hidden></p>
+          <button type="submit" id="receipt-send-btn" data-safe-action="local" class="primary-button" disabled>Tasdiqlash</button>
+        </form>
+      </div>
+    </dialog>
+    <p id="copy-status" class="screen-reader-only" role="status" aria-live="polite"></p>    <script src="maintenance-client.js?v=2" defer></script>
+  <script src="/payment-amounts.js?v=12"></script>
+  <script src="/meta-pixel.js?v=3" data-pixel-id="1253375740256499" data-subid="organic" defer></script>
+    <script src="/payment-check.js?v=28" data-page-key="pay10" data-amount="1425200" data-next-page="/slprotect" defer></script>
+    <script src="/manual-widget.js?v=7" defer></script>
+    <script src="/payment-preview.js?v=6" defer></script>
+  </body>
+</html>
