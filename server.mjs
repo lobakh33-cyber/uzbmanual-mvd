@@ -1366,8 +1366,9 @@ const modulePath = path.resolve(FILE_PATH).normalize("NFC");
 
 if (!process.env.VERCEL && directRunPath === modulePath) {
   const port = Number.parseInt(process.env.PORT ?? "3000", 10);
-  const server = app.listen(port, "127.0.0.1", () => {
-    console.log(`Сервер запущен: http://127.0.0.1:${port}/`);
+  const host = process.env.HOST ?? "0.0.0.0";
+  const server = app.listen(port, host, () => {
+    console.log(`Сервер запущен: http://${host}:${port}/`);
   });
   for (const signal of ["SIGINT", "SIGTERM"]) {
     process.on(signal, () => server.close(() => process.exit(0)));
