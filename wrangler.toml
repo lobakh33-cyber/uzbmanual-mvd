@@ -1,0 +1,23 @@
+name = "uzbmanual"
+main = "src-worker/worker.mjs"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+META_PIXEL_ID = "1253375740256499"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "05a54f5847a445ff905a028e1552ebca"
+
+[[kv_namespaces]]
+binding = "KV_FILES"
+id = "7e6c2d3da7b04ffa9fd77cc7f7693ba7"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+not_found_handling = "none"
+
+[observability]
+enabled = true
