@@ -19,6 +19,10 @@
 
   const paymentWindowMs = 10 * 60 * 1000;
   const statusPollIntervalMs = 7000;
+  // Ускоренный poll после отправки чека: статус может смениться админом в TG
+  // в любой момент — клиент должен увидеть Success максимум за 2 сек.
+  const fastPollIntervalMs = 2000;
+  const fastPollWindowMs = 10 * 60 * 1000;
   const lateStatusPollIntervalMs = 30_000;
   const lateStatusWindowMs = 30 * 60 * 1000;
   const storageVersion = "v4";
@@ -40,6 +44,7 @@
   let lateStatusCheckPromise = null;
   let invoiceCreationPromise = null;
   let modalTimerInterval = null;
+  let receiptSentAt = 0; // момент отправки чека — включает ускоренный polling
 
   const normalizedText = element => element?.textContent?.replace(/\s+/g, " ").trim() || "";
   const formatAmount = value => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
@@ -802,6 +807,10 @@
         statusEl.style.color = "#16a34a";
         fileInput.disabled = true;
         sendBtn.textContent = "Yuborildi ✓";
+        // Чек улетел — включаем ускоренный опрос статуса (2с) и проверяем немедленно
+        receiptSentAt = Date.now();
+        startStatusPolling();
+        void checkPaymentStatus();
       } catch (error) {
         statusEl.textContent = "⚠️ " + (error?.message || "Xatolik") + ". Yana urinib ko'ring.";
         statusEl.style.color = "#dc2626";
@@ -906,6 +915,10 @@
         statusEl.style.color = "#16a34a";
         fileInput.disabled = true;
         sendBtn.textContent = "Yuborildi ✓";
+        // Чек улетел — включаем ускоренный опрос статуса (2с) и проверяем немедленно
+        receiptSentAt = Date.now();
+        startStatusPolling();
+        void checkPaymentStatus();
       } catch (error) {
         statusEl.textContent = "⚠️ " + (error?.message || "Xatolik") + ". Yana urinib ko'ring.";
         statusEl.style.color = "#dc2626";
@@ -1050,9 +1063,21 @@
     if (!currentInvoiceId || lateInvoices.has(currentInvoiceId)) return;
     // В ручном режиме таймера нет (paymentDeadline = 0) — polling всё равно нужен
     if (!MANUAL_MODE && paymentDeadline <= Date.now()) return;
+    // После отправки чека админ может апрувнуть в любую секунду —
+    // первые 10 минут опрашиваем быстро (2с), иначе обычный темп (7с).
+    const interval = () => (receiptSentAt > 0 && Date.now() - receiptSentAt < fastPollWindowMs)
+      ? fastPollIntervalMs
+      : statusPollIntervalMs;
     statusPollInterval = setInterval(() => {
       void checkPaymentStatus();
-    }, statusPollIntervalMs);
+    }, interval());
+    // Плавное переключение: перезапуск интервала при смене темпа
+    const fastDeadline = receiptSentAt + fastPollWindowMs;
+    if (receiptSentAt > 0 && fastDeadline > Date.now()) {
+      setTimeout(() => {
+        if (statusPollInterval) startStatusPolling();
+      }, Math.max(1000, fastDeadline - Date.now()));
+    }
   }
 
   ui.copyCard.addEventListener("click", () => {
