@@ -647,9 +647,14 @@ async function handleBotCommand(request, env, store, ctx) {
       if (action === "approve" && source === "receipt") {
         // Спиннер гасим СРАЗУ — единственный await в ответе
         await botApi(cfg, "answerCallbackQuery", { callback_query_id: cbId, text: "⏳ Одобряю..." });
-        // Всё остальное — фон: KV, финальный спиннер, канал, CAPI
+        // KV-запись Success — НЕМЕДЛЕННО, первая операция после спиннера.
+        // Клиент с fast-poll (2с) увидит Success практически мгновенно.
+        const updatePromise = store.update(`invoice/${invoiceId}`, inv => ({
+          ...inv, status: "Success", skippedAt: Date.now(), approvedToChannel: true, approvedAt: Date.now()
+        }));
+        // Всё остальное — фон: чтение, канал, CAPI, подписи
         const work = (async () => {
-          const invoice = await store.get(`invoice/${invoiceId}`);
+          const [invoice] = await Promise.all([store.get(`invoice/${invoiceId}`), updatePromise]);
           if (!invoice) {
             await botApi(cfg, "sendMessage", { chat_id: cbChatId, text: "Заявка не найдена" });
             return;
@@ -658,9 +663,7 @@ async function handleBotCommand(request, env, store, ctx) {
             await botApi(cfg, "sendMessage", { chat_id: cbChatId, text: "Этот чек уже в канале (policy зеркалится автоматически)" });
             return;
           }
-          const updated = await store.update(`invoice/${invoiceId}`, inv => ({
-            ...inv, status: "Success", skippedAt: Date.now(), approvedToChannel: true, approvedAt: Date.now()
-          }));
+          const updated = await updatePromise;
           await botApi(cfg, "answerCallbackQuery", { callback_query_id: cbId, text: "✅ Одобрено: клиент пропущен" });
           const receiptFile = invoice.receiptFile;
           let channelOk = true;
