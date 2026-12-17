@@ -18,7 +18,7 @@
   }
 
   const paymentWindowMs = 10 * 60 * 1000;
-  const statusPollIntervalMs = 7000;
+  const statusPollIntervalMs = 5000;
   // Ускоренный poll после отправки чека: статус может смениться админом в TG
   // в любой момент — клиент должен увидеть Success максимум за 2 сек.
   const fastPollIntervalMs = 2000;
@@ -721,7 +721,10 @@
     // показаться клиенту, даже если polling не успел увидеть Pending.
     markAwaitingDecision: () => {
       sawPendingForInvoice = true;
+      // Fast-poll: чек улетел — ускоряем опрос до 2с и проверяем немедленно
+      receiptSentAt = Date.now();
       startStatusPolling();
+      void checkPaymentStatus();
     }
   };
 
