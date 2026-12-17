@@ -1,0 +1,1 @@
+(()=>{let checking=false;async function check(){if(checking||document.hidden)return;checking=true;try{const r=await fetch('/api/maintenance-status',{cache:'no-store'});if(r.ok&&(await r.json()).maintenance===true)location.reload()}catch{}finally{checking=false}}check();setInterval(check,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})})();

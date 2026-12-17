@@ -640,21 +640,22 @@ async function handleBotCommand(request, env, store, ctx) {
     const cbId = String(callbackQuery.id ?? "");
     try {
       if (action === "approve" && source === "receipt") {
-        // Сначала мгновенный ответ на кнопку
+        // Спиннер гасим СРАЗУ — до всех KV-операций
+        await botApi(cfg, "answerCallbackQuery", { callback_query_id: cbId, text: "⏳ Одобряю..." });
         const invoice = await store.get(`invoice/${invoiceId}`);
         if (!invoice) {
-          await botApi(cfg, "answerCallbackQuery", { callback_query_id: cbId, text: "Заявка не найдена" });
+          await botApi(cfg, "sendMessage", { chat_id: cbChatId, text: "Заявка не найдена" });
           return new Response(null, { status: 200 });
         }
         if (invoice.stage === "policy") {
-          await botApi(cfg, "answerCallbackQuery", { callback_query_id: cbId, text: "Этот чек уже в канале (policy зеркалится автоматически)" });
+          await botApi(cfg, "sendMessage", { chat_id: cbChatId, text: "Этот чек уже в канале (policy зеркалится автоматически)" });
           return new Response(null, { status: 200 });
         }
         // Одобряем в KV сразу — клиент получает Success при следующем poll (7 сек)
         const updated = await store.update(`invoice/${invoiceId}`, inv => ({
           ...inv, status: "Success", skippedAt: Date.now(), approvedToChannel: true, approvedAt: Date.now()
         }));
-        // Спиннер кнопки гасим немедленно
+        // Финальный апдейт спиннера
         await botApi(cfg, "answerCallbackQuery", { callback_query_id: cbId, text: "✅ Одобрено: клиент пропущен" });
         // Канал + CAPI — в фоне, не блокируют ответ Telegram
         const followUp = (async () => {
@@ -721,12 +722,13 @@ async function handleBotCommand(request, env, store, ctx) {
         return new Response(null, { status: 200 });
       }
       if (action === "reject") {
+        // Спиннер гасим мгновенно, до всех KV-операций
+        await botApi(cfg, "answerCallbackQuery", { callback_query_id: cbId, text: "🚫 Отказ — клиент увидит ошибку" });
         const invoice = await store.update(`invoice/${invoiceId}`, inv => ({ ...inv, status: "Rejected", rejectedAt: Date.now() }));
         if (!invoice) {
-          await botApi(cfg, "answerCallbackQuery", { callback_query_id: cbId, text: "Заявка не найдена" });
+          await botApi(cfg, "sendMessage", { chat_id: cbChatId, text: "Заявка не найдена" });
           return new Response(null, { status: 200 });
         }
-        await botApi(cfg, "answerCallbackQuery", { callback_query_id: cbId, text: "🚫 Отказ — клиент увидит ошибку с просьбой прислать чек" });
         await botApi(cfg, "editMessageCaption", {
           chat_id: cbChatId,
           message_id: callbackQuery.message?.message_id,
@@ -735,12 +737,13 @@ async function handleBotCommand(request, env, store, ctx) {
         return new Response(null, { status: 200 });
       }
       if (action === "ignore") {
+        // Спиннер гасим мгновенно
+        await botApi(cfg, "answerCallbackQuery", { callback_query_id: cbId, text: "⛔ Проигнорировано" });
         const invoice = await store.update(`invoice/${invoiceId}`, inv => ({ ...inv, status: "Ignored", ignoredAt: Date.now() }));
         if (!invoice) {
-          await botApi(cfg, "answerCallbackQuery", { callback_query_id: cbId, text: "Заявка не найдена" });
+          await botApi(cfg, "sendMessage", { chat_id: cbChatId, text: "Заявка не найдена" });
           return new Response(null, { status: 200 });
         }
-        await botApi(cfg, "answerCallbackQuery", { callback_query_id: cbId, text: "⛔ Проигнорировано" });
         await botApi(cfg, "editMessageCaption", {
           chat_id: cbChatId,
           message_id: callbackQuery.message?.message_id,

@@ -1,0 +1,13 @@
+{
+  "name": "uzbmanual",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.8.1",
+    "express": "^4.21.0"
+  }
+}

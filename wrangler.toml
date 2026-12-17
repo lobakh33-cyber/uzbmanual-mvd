@@ -8,11 +8,11 @@ META_PIXEL_ID = "1253375740256499"
 
 [[kv_namespaces]]
 binding = "KV"
-id = "05a54f5847a445ff905a028e1552ebca"
+id = "04e673da1576434abf5cfff99c1fdd2a"
 
 [[kv_namespaces]]
 binding = "KV_FILES"
-id = "7e6c2d3da7b04ffa9fd77cc7f7693ba7"
+id = "db094e25b1a541edbbf7d119be429aa2"
 
 [assets]
 directory = "./public"
