@@ -133,6 +133,81 @@
     void selectFile(files?.[0]);
   });
 
+  function watchWaitingOverlay(overlay, spin, invoiceId) {
+    const waitingContent = overlay.firstElementChild;
+    let checking = false;
+    let stopped = false;
+
+    function stopWatching() {
+      stopped = true;
+      clearInterval(pollInterval);
+      document.removeEventListener("visibilitychange", checkStatus);
+      document.removeEventListener("payment-status-success", onSuccess);
+      window.removeEventListener("pageshow", onPageShow);
+      spin.remove();
+    }
+
+    function finishWaiting(nextPage) {
+      if (stopped) return;
+      stopWatching();
+      overlay.remove();
+      const waitingUrl = window.location.href;
+      const redirectTimeout = setTimeout(() => {
+        window.removeEventListener("pagehide", cancelRedirect);
+        if (window.location.href !== waitingUrl) return;
+        try {
+          window.location.assign(nextPage);
+        } catch (error) {
+          console.error("Payment redirect retry failed", error);
+        }
+      }, 3000);
+      function cancelRedirect() {
+        clearTimeout(redirectTimeout);
+      }
+      window.addEventListener("pagehide", cancelRedirect, { once: true });
+    }
+
+    function onSuccess(event) {
+      if (event.detail.invoiceId === invoiceId) finishWaiting(event.detail.nextPage);
+    }
+
+    async function checkStatus() {
+      if (stopped) return;
+      if (!overlay.isConnected || overlay.firstElementChild !== waitingContent) {
+        stopWatching();
+        return;
+      }
+      if (checking || document.hidden) return;
+      checking = true;
+      try {
+        const result = await window.__paymentCheck?.getStatusOnce?.(invoiceId);
+        if (stopped || !result) return;
+        if (result.status === "success") {
+          finishWaiting(result.nextPage);
+        } else if (result.status === "rejected") {
+          stopWatching();
+        } else if (result.status === "expired" || result.status === "missing") {
+          stopWatching();
+          overlay.remove();
+        }
+      } catch (error) {
+        console.error("Waiting overlay status check failed", error);
+      } finally {
+        checking = false;
+      }
+    }
+
+    function onPageShow(event) {
+      if (event.persisted) void checkStatus();
+    }
+
+    const pollInterval = setInterval(checkStatus, 2000);
+    document.addEventListener("visibilitychange", checkStatus);
+    document.addEventListener("payment-status-success", onSuccess);
+    window.addEventListener("pageshow", onPageShow);
+    void checkStatus();
+  }
+
   async function submitReceipt() {
     if (!selectedFile || confirmed) return;
     confirmed = true;
@@ -155,12 +230,11 @@
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || payload?.ok !== true) throw new Error(payload?.error || "send-failed");
-      // Чек ушёл → заявка ждёт решения; отказ (🚫) обязан показаться
-      window.__paymentCheck?.markAwaitingDecision?.();
       submit.textContent = "Chek biriktirildi ✓";
       showStatus("Chek yuborildi. Tekshiruv natijasini kutib turing — sahifani yopmang.", true);
       // Оверлей ожидания: спиннер + текст (поверх всего, включая dialog)
       modal.close();
+      document.getElementById("manual-wait-overlay")?.remove();
       const overlay = document.createElement("div");
       overlay.id = "manual-wait-overlay";
       overlay.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(15,35,70,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:20px;";
@@ -174,6 +248,9 @@
       spin.textContent = "@keyframes mw-spin{to{transform:rotate(360deg)}}";
       document.head.append(spin);
       document.body.append(overlay);
+      // Чек отправлен. Создаём оверлей до первой проверки статуса.
+      window.__paymentCheck?.markAwaitingDecision?.(invoiceId);
+      watchWaitingOverlay(overlay, spin, invoiceId);
     } catch (error) {
       confirmed = false;
       submit.disabled = false;

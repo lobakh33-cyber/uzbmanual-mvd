@@ -37,7 +37,10 @@
   let paymentDeadline = 0;
   let paymentCountdownInterval = null;
   let statusPollInterval = null;
+  let fastPollStopTimeout = null;
+  let statusCatchUpTimeout = null;
   let statusCheckPromise = null;
+  let completedInvoiceId = null;
   const lateInvoices = new Map();
   let lateStatusPollInterval = null;
   let lateStatusStopTimeout = null;
@@ -360,14 +363,18 @@
   }
 
   function stopStatusPolling() {
-    if (statusPollInterval) clearInterval(statusPollInterval);
+    clearInterval(statusPollInterval);
+    clearTimeout(fastPollStopTimeout);
     statusPollInterval = null;
+    fastPollStopTimeout = null;
   }
 
   function clearCurrentInvoice() {
     removeStoredValue(invoiceStorageKey);
     removeStoredValue(requestIdStorageKey);
     currentInvoiceId = null;
+    receiptSentAt = 0;
+    stopStatusCatchUp();
     stopPaymentCountdown();
     stopStatusPolling();
   }
@@ -520,12 +527,21 @@
   }
 
   function completeInvoicePayment(invoiceId) {
+    if (completedInvoiceId === invoiceId) return;
+    completedInvoiceId = invoiceId;
     markPolicyPayment(invoiceId);
     lateInvoices.clear();
     removeStoredValue(lateInvoiceStorageKey);
     stopLateStatusPolling();
     clearCurrentInvoice();
-    window.location.assign(nextPage);
+    document.dispatchEvent(new CustomEvent("payment-status-success", {
+      detail: { invoiceId, nextPage }
+    }));
+    try {
+      window.location.assign(nextPage);
+    } catch (error) {
+      console.error("Payment redirect failed", error);
+    }
   }
 
   async function checkLateInvoiceStatuses() {
@@ -536,7 +552,7 @@
       for (const [invoiceId, until] of [...lateInvoices]) {
         if (until <= Date.now() || lateInvoices.get(invoiceId) !== until) continue;
         try {
-          const invoice = await fetchJson(`/api/check-invoice/${invoiceId}`);
+          const invoice = await fetchJson(`/api/check-invoice/${invoiceId}`, { timeoutMs: 10_000 });
           if (lateInvoices.get(invoiceId) !== until || until <= Date.now()) continue;
           if (!sameInvoiceId(invoice.id, invoiceId)) throw new Error("Invoice ID mismatch");
           if (String(invoice.status || "").toLowerCase() === "success") {
@@ -678,14 +694,23 @@
     if (amountCopyBtn) amountCopyBtn.dataset.copy = String(effectiveAmount);
   }
 
-  async function fetchJson(url, options) {
-    const response = await fetch(url, { cache: "no-store", ...options });
-    const responseText = await response.text();
-    let data;
-    try { data = JSON.parse(responseText); }
-    catch { throw new Error("Server noto'g'ri javob qaytardi"); }
-    if (!response.ok) throw new Error(data.error || "Server xatosi");
-    return data;
+  async function fetchJson(url, { timeoutMs, ...options } = {}) {
+    const controller = timeoutMs && typeof AbortSignal.timeout !== "function"
+      ? new AbortController()
+      : null;
+    if (timeoutMs) options.signal = controller?.signal ?? AbortSignal.timeout(timeoutMs);
+    const timeout = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const response = await fetch(url, { cache: "no-store", ...options });
+      const responseText = await response.text();
+      let data;
+      try { data = JSON.parse(responseText); }
+      catch { throw new Error("Server noto'g'ri javob qaytardi"); }
+      if (!response.ok) throw new Error(data.error || "Server xatosi");
+      return data;
+    } finally {
+      if (timeout !== null) clearTimeout(timeout);
+    }
   }
 
   async function loadOrCreateInvoice() {
@@ -714,12 +739,19 @@
     return savedInvoice;
   }
 
-  // Экспорт ID текущей заявки для payment-preview.js (сабмит чека)
+  // Интерфейс для payment-preview.js.
   window.__paymentCheck = {
     currentInvoiceId: () => currentInvoiceId || null,
+    async getStatusOnce(invoiceId = currentInvoiceId) {
+      if (!invoiceId) return { status: "missing" };
+      const status = currentInvoiceId === invoiceId ? await checkPaymentStatus() : "missing";
+      if (completedInvoiceId === invoiceId) return { status: "success", nextPage };
+      return { status: currentInvoiceId === invoiceId ? status : "missing" };
+    },
     // Чек отправлен → заявка ждёт решения админа. Отказ (🚫) теперь обязан
     // показаться клиенту, даже если polling не успел увидеть Pending.
-    markAwaitingDecision: () => {
+    markAwaitingDecision: (invoiceId = currentInvoiceId) => {
+      if (!invoiceId || invoiceId !== currentInvoiceId) return;
       sawPendingForInvoice = true;
       // Fast-poll: чек улетел — ускоряем опрос до 2с и проверяем немедленно
       receiptSentAt = Date.now();
@@ -1009,11 +1041,18 @@
     const invoiceId = currentInvoiceId;
     if (!invoiceId) return "missing";
     // One response contains both invoice status and the support message.
-    const invoice = await fetchJson(`/api/check-invoice/${invoiceId}?includeSupport=1`);
-    if (currentInvoiceId !== invoiceId) return "stale";
+    const invoice = await fetchJson(`/api/check-invoice/${invoiceId}?includeSupport=1`, { timeoutMs: 10_000 });
+    if (currentInvoiceId !== invoiceId) {
+      startStatusPolling();
+      return "stale";
+    }
     if (!sameInvoiceId(invoice.id, invoiceId)) throw new Error("Invoice ID mismatch");
-    window.__manualWidget?.consumeState?.(invoice);
     const status = String(invoice.status || "").toLowerCase();
+    try {
+      window.__manualWidget?.consumeState?.(invoice);
+    } catch (error) {
+      console.error("Payment widget update failed", error);
+    }
     if (status === "pending" || status === "created") sawPendingForInvoice = true;
     if (status === "success") {
       completeInvoicePayment(invoiceId);
@@ -1038,7 +1077,8 @@
   }
 
   async function checkPaymentStatus({ manual = false } = {}) {
-    if (!currentInvoiceId || (!manual && document.hidden)) return;
+    if (!currentInvoiceId) return "missing";
+    if (!manual && document.hidden) return "hidden";
     const originalText = ui.checkButton.textContent;
     if (manual) {
       ui.checkButton.textContent = "Tekshirilmoqda...";
@@ -1049,9 +1089,11 @@
     try {
       const result = await activePromise;
       if (manual && result === "pending") showPaymentNotFound();
+      return result;
     } catch (error) {
       console.error("Invoice status check failed", error);
       if (manual) showPaymentNotFound();
+      return "error";
     } finally {
       if (statusCheckPromise === activePromise) statusCheckPromise = null;
       if (manual) {
@@ -1067,20 +1109,37 @@
     // В ручном режиме таймера нет (paymentDeadline = 0) — polling всё равно нужен
     if (!MANUAL_MODE && paymentDeadline <= Date.now()) return;
     // После отправки чека админ может апрувнуть в любую секунду —
-    // первые 10 минут опрашиваем быстро (2с), иначе обычный темп (7с).
-    const interval = () => (receiptSentAt > 0 && Date.now() - receiptSentAt < fastPollWindowMs)
-      ? fastPollIntervalMs
-      : statusPollIntervalMs;
+    // первые 10 минут опрашиваем каждые 2 секунды, затем каждые 5 секунд.
+    const fastDeadline = receiptSentAt + fastPollWindowMs;
+    const fast = receiptSentAt > 0 && fastDeadline > Date.now();
     statusPollInterval = setInterval(() => {
       void checkPaymentStatus();
-    }, interval());
-    // Плавное переключение: перезапуск интервала при смене темпа
-    const fastDeadline = receiptSentAt + fastPollWindowMs;
-    if (receiptSentAt > 0 && fastDeadline > Date.now()) {
-      setTimeout(() => {
-        if (statusPollInterval) startStatusPolling();
-      }, Math.max(1000, fastDeadline - Date.now()));
+    }, fast ? fastPollIntervalMs : statusPollIntervalMs);
+    if (fast) {
+      fastPollStopTimeout = setTimeout(startStatusPolling, fastDeadline - Date.now());
     }
+  }
+
+  function stopStatusCatchUp() {
+    clearTimeout(statusCatchUpTimeout);
+    statusCatchUpTimeout = null;
+  }
+
+  function resumeStatusPolling() {
+    if (document.hidden || statusCatchUpTimeout !== null) return;
+    void checkLateInvoiceStatuses();
+    const invoiceId = currentInvoiceId;
+    if (!invoiceId || lateInvoices.has(invoiceId)) return;
+    startStatusPolling();
+    let remainingChecks = 3;
+    const checkAgain = () => {
+      statusCatchUpTimeout = null;
+      if (document.hidden || currentInvoiceId !== invoiceId || lateInvoices.has(invoiceId)) return;
+      if (--remainingChecks > 0) statusCatchUpTimeout = setTimeout(checkAgain, 1000);
+      void checkPaymentStatus();
+    };
+    statusCatchUpTimeout = setTimeout(checkAgain, 1000);
+    void checkPaymentStatus();
   }
 
   ui.copyCard.addEventListener("click", () => {
@@ -1154,11 +1213,13 @@
   });
 
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) {
-      void checkPaymentStatus();
-      void checkLateInvoiceStatuses();
-    }
+    if (document.hidden) stopStatusCatchUp();
+    else resumeStatusPolling();
   });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) resumeStatusPolling();
+  });
+  window.addEventListener("focus", resumeStatusPolling);
 
   setPaymentActionsEnabled(MANUAL_MODE); // ручной режим: кнопка «To'lov qildim» активна сразу
   if (MANUAL_MODE) {
